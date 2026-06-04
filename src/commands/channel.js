@@ -101,7 +101,7 @@ module.exports = {
         permissionOverwrites,
       });
 
-      return interaction.reply({
+      await interaction.reply({
         embeds: [new EmbedBuilder().setColor(0x57f287)
           .setTitle('✅ Channel Created')
           .addFields(
@@ -110,55 +110,65 @@ module.exports = {
             { name: 'Category', value: category?.name || 'None', inline: true },
           )],
       });
+      return `Created ${typeStr} channel #${ch.name} (ID: ${ch.id})${category ? ` in category "${category.name}"` : ''}${restrictRole ? `, restricted to role "${restrictRole.name}"` : ''}.`;
     }
 
     if (sub === 'delete') {
       const ch = interaction.options.getChannel('channel');
       const name = ch.name;
+      const id = ch.id;
       await ch.delete();
-      return interaction.reply({
+      await interaction.reply({
         embeds: [new EmbedBuilder().setColor(0xed4245).setDescription(`🗑️ Deleted #${name}`)],
       });
+      return `Deleted channel #${name} (ID: ${id}).`;
     }
 
     if (sub === 'rename') {
       const ch = interaction.options.getChannel('channel');
+      const oldName = ch.name;
       const name = interaction.options.getString('name');
       await ch.setName(name);
-      return interaction.reply({
+      await interaction.reply({
         embeds: [new EmbedBuilder().setColor(0x5865f2)
           .setDescription(`✏️ Renamed channel to **${name}**`)],
       });
+      return `Renamed channel #${oldName} → #${name} (ID: ${ch.id}).`;
     }
 
     if (sub === 'slowmode') {
       const ch = interaction.options.getChannel('channel');
       const secs = interaction.options.getInteger('seconds');
       await ch.setRateLimitPerUser(secs);
-      return interaction.reply({
+      await interaction.reply({
         embeds: [new EmbedBuilder().setColor(0xfee75c)
           .setDescription(secs === 0
             ? `⏱️ Slowmode disabled in ${ch}`
             : `⏱️ Slowmode set to **${secs}s** in ${ch}`)],
       });
+      return secs === 0
+        ? `Disabled slowmode in #${ch.name} (ID: ${ch.id}).`
+        : `Set slowmode to ${secs}s in #${ch.name} (ID: ${ch.id}).`;
     }
 
     if (sub === 'lock') {
       const ch = interaction.options.getChannel('channel');
       await ch.permissionOverwrites.edit(guild.roles.everyone, { SendMessages: false });
-      return interaction.reply({
+      await interaction.reply({
         embeds: [new EmbedBuilder().setColor(0xed4245)
           .setDescription(`🔒 ${ch} is now **locked**`)],
       });
+      return `Locked channel #${ch.name} (ID: ${ch.id}) — @everyone SendMessages denied.`;
     }
 
     if (sub === 'unlock') {
       const ch = interaction.options.getChannel('channel');
       await ch.permissionOverwrites.edit(guild.roles.everyone, { SendMessages: null });
-      return interaction.reply({
+      await interaction.reply({
         embeds: [new EmbedBuilder().setColor(0x57f287)
           .setDescription(`🔓 ${ch} is now **unlocked**`)],
       });
+      return `Unlocked channel #${ch.name} (ID: ${ch.id}) — @everyone SendMessages reset.`;
     }
   },
 };

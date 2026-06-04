@@ -61,7 +61,7 @@ module.exports = {
         permissionOverwrites,
       });
 
-      return interaction.reply({
+      await interaction.reply({
         embeds: [new EmbedBuilder().setColor(0x57f287)
           .setTitle('✅ Category Created')
           .addFields(
@@ -70,26 +70,33 @@ module.exports = {
             { name: 'Private', value: String(isPrivate || !!restrictRole), inline: true },
           )],
       });
+      return `Created category "${category.name}" (ID: ${category.id})${isPrivate || restrictRole ? ', private' : ''}${restrictRole ? `, restricted to role "${restrictRole.name}"` : ''}.`;
     }
 
     if (sub === 'delete') {
       const cat = interaction.options.getChannel('category');
-      if (cat.type !== ChannelType.GuildCategory)
-        return interaction.reply({ content: '❌ That is not a category.', ephemeral: true });
+      if (cat.type !== ChannelType.GuildCategory) {
+        await interaction.reply({ content: '❌ That is not a category.', ephemeral: true });
+        return `Failed to delete — target channel "${cat.name}" (ID: ${cat.id}) is not a category.`;
+      }
       const name = cat.name;
+      const id = cat.id;
       await cat.delete();
-      return interaction.reply({
+      await interaction.reply({
         embeds: [new EmbedBuilder().setColor(0xed4245).setDescription(`🗑️ Deleted category **${name}**`)],
       });
+      return `Deleted category "${name}" (ID: ${id}).`;
     }
 
     if (sub === 'rename') {
       const cat = interaction.options.getChannel('category');
+      const oldName = cat.name;
       const name = interaction.options.getString('name');
       await cat.setName(name);
-      return interaction.reply({
+      await interaction.reply({
         embeds: [new EmbedBuilder().setColor(0x5865f2).setDescription(`✏️ Category renamed to **${name}**`)],
       });
+      return `Renamed category "${oldName}" → "${name}" (ID: ${cat.id}).`;
     }
 
     if (sub === 'list') {
@@ -102,11 +109,12 @@ module.exports = {
           .join('\n') || '  ↳ (empty)';
         lines.push(`**${cat.name}**\n${children}`);
       }
-      return interaction.reply({
+      await interaction.reply({
         embeds: [new EmbedBuilder().setColor(0x5865f2)
           .setTitle('📂 Categories')
           .setDescription(lines.join('\n\n') || 'No categories found.')],
       });
+      return `Listed ${categories.size} categor${categories.size === 1 ? 'y' : 'ies'}.`;
     }
   },
 };

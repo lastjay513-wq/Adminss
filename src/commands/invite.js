@@ -41,5 +41,6 @@ module.exports = {
       .setTimestamp();
 
     await interaction.reply({ embeds: [embed] });
+    return `Created invite https://discord.gg/${invite.code} for #${channel.name} — max uses: ${maxUses === 0 ? 'unlimited' : maxUses}, expires: ${expiresHours === 0 ? 'never' : `${expiresHours}h`}, temporary: ${temporary}.`;
   },
 };

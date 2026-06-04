@@ -63,34 +63,38 @@ module.exports = {
 
     if (sub === 'allow') {
       await channel.permissionOverwrites.edit(role, { [perm]: true });
-      return interaction.reply({
+      await interaction.reply({
         embeds: [new EmbedBuilder().setColor(0x57f287)
           .setDescription(`✅ **Allowed** \`${perm}\` for **${role.name}** in ${channel}`)],
       });
+      return `Allowed permission "${perm}" for role "${role.name}" (ID: ${role.id}) in #${channel.name} (ID: ${channel.id}).`;
     }
 
     if (sub === 'deny') {
       await channel.permissionOverwrites.edit(role, { [perm]: false });
-      return interaction.reply({
+      await interaction.reply({
         embeds: [new EmbedBuilder().setColor(0xed4245)
           .setDescription(`🚫 **Denied** \`${perm}\` for **${role.name}** in ${channel}`)],
       });
+      return `Denied permission "${perm}" for role "${role.name}" (ID: ${role.id}) in #${channel.name} (ID: ${channel.id}).`;
     }
 
     if (sub === 'reset') {
       await channel.permissionOverwrites.edit(role, { [perm]: null });
-      return interaction.reply({
+      await interaction.reply({
         embeds: [new EmbedBuilder().setColor(0xfee75c)
           .setDescription(`↩️ **Reset** \`${perm}\` for **${role.name}** in ${channel}`)],
       });
+      return `Reset permission "${perm}" for role "${role.name}" (ID: ${role.id}) in #${channel.name} (ID: ${channel.id}).`;
     }
 
     if (sub === 'view') {
       const overwrites = channel.permissionOverwrites.cache;
       if (!overwrites.size) {
-        return interaction.reply({
+        await interaction.reply({
           embeds: [new EmbedBuilder().setColor(0x5865f2).setDescription(`No overrides set for ${channel}`)],
         });
+        return `Viewed permissions for #${channel.name} (ID: ${channel.id}) — no overrides set.`;
       }
       const lines = [];
       for (const [id, overwrite] of overwrites) {
@@ -103,11 +107,12 @@ module.exports = {
         const denied = overwrite.deny.toArray().join(', ') || 'None';
         lines.push(`**${name}**\n✅ Allow: ${allowed}\n🚫 Deny: ${denied}`);
       }
-      return interaction.reply({
+      await interaction.reply({
         embeds: [new EmbedBuilder().setColor(0x5865f2)
           .setTitle(`🔐 Permissions for #${channel.name}`)
           .setDescription(lines.join('\n\n').slice(0, 4000))],
       });
+      return `Viewed ${overwrites.size} permission override(s) for #${channel.name} (ID: ${channel.id}).`;
     }
   },
 };
