@@ -1,4 +1,5 @@
 const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits } = require('discord.js');
+const { setLogChannel } = require('../utils/logger');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -10,11 +11,21 @@ module.exports = {
 
   async execute(interaction) {
     const channel = interaction.options.getChannel('channel');
-    // In production, save this to DB. Here we just confirm.
+
+    // Persist the channel ID in the logger's in-memory store so all
+    // subsequent command audit logs are delivered here automatically.
+    setLogChannel(interaction.guild.id, channel.id);
+
     await interaction.reply({
       embeds: [new EmbedBuilder().setColor(0x57f287)
-        .setDescription(`✅ Log channel set to ${channel}\n\n*Note: To persist across restarts, rename the channel to \`bot-logs\` or update \`LOG_CHANNEL_NAME\` in config.js*`)],
+        .setTitle('✅ Log Channel Configured')
+        .setDescription(
+          `All command audit logs will now be sent to ${channel}.\n\n` +
+          `*Note: This setting resets on bot restart. For persistence, ` +
+          `rename the channel to \`bot-logs\` or wire up a database.*`,
+        )],
       ephemeral: true,
     });
+    return `Log channel set to #${channel.name} (ID: ${channel.id}).`;
   },
 };

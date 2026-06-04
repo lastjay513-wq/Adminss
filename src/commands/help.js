@@ -81,5 +81,6 @@ module.exports = {
       .setTimestamp();
 
     await interaction.reply({ embeds: [embed], ephemeral: true });
+    return 'Displayed the help command list.';
   },
 };

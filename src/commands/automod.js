@@ -44,7 +44,7 @@ module.exports = {
     const sub = interaction.options.getSubcommand();
 
     if (sub === 'status') {
-      return interaction.reply({
+      await interaction.reply({
         embeds: [new EmbedBuilder().setColor(0x5865f2)
           .setTitle('🛡️ AutoMod Config')
           .addFields(
@@ -55,34 +55,43 @@ module.exports = {
           )],
         ephemeral: true,
       });
+      return 'Viewed AutoMod configuration status.';
     }
 
     if (sub === 'addword') {
       const word = interaction.options.getString('word').toLowerCase();
-      if (!automodConfig.BANNED_WORDS.includes(word)) automodConfig.BANNED_WORDS.push(word);
-      return interaction.reply({ content: `✅ Added **${word}** to banned words.`, ephemeral: true });
+      const alreadyExists = automodConfig.BANNED_WORDS.includes(word);
+      if (!alreadyExists) automodConfig.BANNED_WORDS.push(word);
+      await interaction.reply({ content: `✅ Added **${word}** to banned words.`, ephemeral: true });
+      return alreadyExists
+        ? `Attempted to add "${word}" to banned words — word already existed.`
+        : `Added "${word}" to the AutoMod banned words list.`;
     }
 
     if (sub === 'removeword') {
       const word = interaction.options.getString('word').toLowerCase();
       automodConfig.BANNED_WORDS = automodConfig.BANNED_WORDS.filter(w => w !== word);
-      return interaction.reply({ content: `✅ Removed **${word}** from banned words.`, ephemeral: true });
+      await interaction.reply({ content: `✅ Removed **${word}** from banned words.`, ephemeral: true });
+      return `Removed "${word}" from the AutoMod banned words list.`;
     }
 
     if (sub === 'setmaxmentions') {
       automodConfig.MAX_MENTIONS = interaction.options.getInteger('count');
-      return interaction.reply({ content: `✅ Max mentions set to **${automodConfig.MAX_MENTIONS}**.`, ephemeral: true });
+      await interaction.reply({ content: `✅ Max mentions set to **${automodConfig.MAX_MENTIONS}**.`, ephemeral: true });
+      return `AutoMod max mentions threshold set to ${automodConfig.MAX_MENTIONS}.`;
     }
 
     if (sub === 'setcapslimit') {
       automodConfig.MAX_CAPS_PERCENT = interaction.options.getInteger('percent');
-      return interaction.reply({ content: `✅ Caps limit set to **${automodConfig.MAX_CAPS_PERCENT}%**.`, ephemeral: true });
+      await interaction.reply({ content: `✅ Caps limit set to **${automodConfig.MAX_CAPS_PERCENT}%**.`, ephemeral: true });
+      return `AutoMod caps limit set to ${automodConfig.MAX_CAPS_PERCENT}%.`;
     }
 
     if (sub === 'setspam') {
       automodConfig.SPAM_THRESHOLD = interaction.options.getInteger('messages');
       automodConfig.SPAM_INTERVAL = interaction.options.getInteger('seconds') * 1000;
-      return interaction.reply({ content: `✅ Spam: **${automodConfig.SPAM_THRESHOLD}** msgs in **${automodConfig.SPAM_INTERVAL / 1000}s**.`, ephemeral: true });
+      await interaction.reply({ content: `✅ Spam: **${automodConfig.SPAM_THRESHOLD}** msgs in **${automodConfig.SPAM_INTERVAL / 1000}s**.`, ephemeral: true });
+      return `AutoMod spam threshold set to ${automodConfig.SPAM_THRESHOLD} messages per ${automodConfig.SPAM_INTERVAL / 1000}s.`;
     }
   },
 };

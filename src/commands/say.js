@@ -16,5 +16,6 @@ module.exports = {
 
     await target.send(msg);
     await interaction.reply({ content: `✅ Message sent to ${target}`, ephemeral: true });
+    return `Sent message to #${target.name} (ID: ${target.id}): "${msg.slice(0, 100)}${msg.length > 100 ? '…' : ''}".`;
   },
 };

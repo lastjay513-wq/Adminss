@@ -47,23 +47,27 @@ module.exports = {
     if (sub === 'give') {
       const member = interaction.options.getMember('user');
       const role = interaction.options.getRole('role');
-      if (role.position >= interaction.guild.members.me.roles.highest.position)
-        return interaction.reply({ content: '❌ That role is above my highest role.', ephemeral: true });
+      if (role.position >= interaction.guild.members.me.roles.highest.position) {
+        await interaction.reply({ content: '❌ That role is above my highest role.', ephemeral: true });
+        return `Failed to give role "${role.name}" (ID: ${role.id}) to ${member.user.tag} — role is above bot's highest role.`;
+      }
       await member.roles.add(role);
-      return interaction.reply({
+      await interaction.reply({
         embeds: [new EmbedBuilder().setColor(0x57f287)
           .setDescription(`✅ Gave **${role.name}** to ${member}`)],
       });
+      return `Gave role "${role.name}" (ID: ${role.id}) to ${member.user.tag} (ID: ${member.id}).`;
     }
 
     if (sub === 'remove') {
       const member = interaction.options.getMember('user');
       const role = interaction.options.getRole('role');
       await member.roles.remove(role);
-      return interaction.reply({
+      await interaction.reply({
         embeds: [new EmbedBuilder().setColor(0xed4245)
           .setDescription(`✅ Removed **${role.name}** from ${member}`)],
       });
+      return `Removed role "${role.name}" (ID: ${role.id}) from ${member.user.tag} (ID: ${member.id}).`;
     }
 
     if (sub === 'create') {
@@ -79,7 +83,7 @@ module.exports = {
         mentionable,
       });
 
-      return interaction.reply({
+      await interaction.reply({
         embeds: [new EmbedBuilder().setColor(role.color || 0x5865f2)
           .setTitle('✅ Role Created')
           .addFields(
@@ -88,22 +92,25 @@ module.exports = {
             { name: 'Color', value: color || 'Default', inline: true },
           )],
       });
+      return `Created role "${role.name}" (ID: ${role.id}), color: ${color || 'default'}, hoisted: ${hoist}, mentionable: ${mentionable}.`;
     }
 
     if (sub === 'delete') {
       const role = interaction.options.getRole('role');
       const name = role.name;
+      const id = role.id;
       await role.delete();
-      return interaction.reply({
+      await interaction.reply({
         embeds: [new EmbedBuilder().setColor(0xed4245)
           .setDescription(`🗑️ Deleted role **${name}**`)],
       });
+      return `Deleted role "${name}" (ID: ${id}).`;
     }
 
     if (sub === 'info') {
       const role = interaction.options.getRole('role');
       const perms = role.permissions.toArray().slice(0, 10).join(', ') || 'None';
-      return interaction.reply({
+      await interaction.reply({
         embeds: [new EmbedBuilder()
           .setColor(role.color || 0x5865f2)
           .setTitle(`🏷️ Role: ${role.name}`)
@@ -117,6 +124,7 @@ module.exports = {
             { name: 'Key Permissions', value: perms, inline: false },
           )],
       });
+      return `Viewed info for role "${role.name}" (ID: ${role.id}), ${role.members.size} member(s).`;
     }
   },
 };

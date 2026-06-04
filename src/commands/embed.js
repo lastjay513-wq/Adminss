@@ -36,7 +36,8 @@ module.exports = {
     const channel = interaction.options.getChannel('channel') || interaction.channel;
 
     if (!title && !description) {
-      return interaction.reply({ content: '❌ You must provide at least a title or description.', ephemeral: true });
+      await interaction.reply({ content: '❌ You must provide at least a title or description.', ephemeral: true });
+      return 'Failed to send embed — no title or description provided.';
     }
 
     const color = parseInt(colorHex.replace('#', ''), 16) || 0x5865f2;
@@ -51,5 +52,6 @@ module.exports = {
 
     await channel.send({ embeds: [embed] });
     await interaction.reply({ content: `✅ Embed sent to ${channel}`, ephemeral: true });
+    return `Sent custom embed to #${channel.name} (ID: ${channel.id})${title ? ` with title "${title}"` : ''}.`;
   },
 };

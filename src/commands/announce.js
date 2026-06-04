@@ -42,5 +42,6 @@ module.exports = {
 
     await channel.send({ content, embeds: [embed] });
     await interaction.reply({ content: `✅ Announcement sent to ${channel}`, ephemeral: true });
+    return `Announcement "${title}" sent to #${channel.name} (ID: ${channel.id})${ping ? ` with ping: ${ping}` : ''}.`;
   },
 };

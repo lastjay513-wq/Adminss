@@ -70,13 +70,15 @@ module.exports = {
         .setTitle('🔨 Member Banned')
         .addFields({ name: 'User', value: target.tag }, { name: 'Reason', value: reason }, { name: 'By', value: mod.tag });
       await sendModLog(guild, embed);
-      return interaction.editReply(`✅ Banned **${target.tag}**.`);
+      await interaction.editReply(`✅ Banned **${target.tag}**.`);
+      return `Banned user ${target.tag} (ID: ${target.id}). Reason: "${reason}". Message history deleted: ${days} day(s).`;
     }
 
     if (sub === 'unban') {
       const userId = interaction.options.getString('userid');
       await guild.bans.remove(userId);
-      return interaction.editReply(`✅ Unbanned user **${userId}**.`);
+      await interaction.editReply(`✅ Unbanned user **${userId}**.`);
+      return `Unbanned user ID ${userId}.`;
     }
 
     if (sub === 'kick') {
@@ -87,7 +89,8 @@ module.exports = {
         .setTitle('👢 Member Kicked')
         .addFields({ name: 'User', value: member.user.tag }, { name: 'Reason', value: reason }, { name: 'By', value: mod.tag });
       await sendModLog(guild, embed);
-      return interaction.editReply(`✅ Kicked **${member.user.tag}**.`);
+      await interaction.editReply(`✅ Kicked **${member.user.tag}**.`);
+      return `Kicked user ${member.user.tag} (ID: ${member.id}). Reason: "${reason}".`;
     }
 
     if (sub === 'timeout') {
@@ -99,18 +102,21 @@ module.exports = {
         .setTitle('⏱️ Member Timed Out')
         .addFields({ name: 'User', value: member.user.tag }, { name: 'Duration', value: `${minutes} min` }, { name: 'Reason', value: reason });
       await sendModLog(guild, embed);
-      return interaction.editReply(`✅ Timed out **${member.user.tag}** for ${minutes} minutes.`);
+      await interaction.editReply(`✅ Timed out **${member.user.tag}** for ${minutes} minutes.`);
+      return `Timed out user ${member.user.tag} (ID: ${member.id}) for ${minutes} minute(s). Reason: "${reason}".`;
     }
 
     if (sub === 'untimeout') {
       const member = interaction.options.getMember('user');
       await member.timeout(null);
-      return interaction.editReply(`✅ Removed timeout from **${member.user.tag}**.`);
+      await interaction.editReply(`✅ Removed timeout from **${member.user.tag}**.`);
+      return `Removed timeout from user ${member.user.tag} (ID: ${member.id}).`;
     }
 
     if (sub === 'warn') {
       const target = interaction.options.getUser('user');
       const reason = interaction.options.getString('reason');
+      let dmDelivered = true;
       try {
         await target.send({
           embeds: [new EmbedBuilder().setColor(0xfee75c)
@@ -118,12 +124,15 @@ module.exports = {
             .setDescription(`You have been warned.\n**Reason:** ${reason}`)
             .setTimestamp()],
         });
-      } catch (_) {}
+      } catch (_) {
+        dmDelivered = false;
+      }
       const embed = new EmbedBuilder().setColor(0xfee75c)
         .setTitle('⚠️ Member Warned')
         .addFields({ name: 'User', value: target.tag }, { name: 'Reason', value: reason }, { name: 'By', value: mod.tag });
       await sendModLog(guild, embed);
-      return interaction.editReply(`✅ Warned **${target.tag}**.`);
+      await interaction.editReply(`✅ Warned **${target.tag}**.`);
+      return `Warned user ${target.tag} (ID: ${target.id}). Reason: "${reason}". DM delivered: ${dmDelivered}.`;
     }
 
     if (sub === 'purge') {
@@ -134,7 +143,8 @@ module.exports = {
       if (filterUser) messages = messages.filter(m => m.author.id === filterUser.id);
       const toDelete = [...messages.values()].slice(0, amount);
       await ch.bulkDelete(toDelete, true);
-      return interaction.editReply(`✅ Deleted **${toDelete.length}** message(s).`);
+      await interaction.editReply(`✅ Deleted **${toDelete.length}** message(s).`);
+      return `Purged ${toDelete.length} message(s) from #${ch.name} (ID: ${ch.id})${filterUser ? ` filtered to user ${filterUser.tag} (ID: ${filterUser.id})` : ''}.`;
     }
   },
 };
